@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЯДЕРНЫЙ УРОК • 9 класс</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=Space+Grotesk:wght@500&amp;display=swap');
+        
+        :root {
+            --neon-cyan: #00f5ff;
+            --neon-pink: #ff00cc;
+            --neon-green: #39ff14;
+        }
+        
+        * {
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .title-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .dark-neon-bg {
+            background: radial-gradient(circle at 50% 20%, #1a0033 0%, #0a0a1f 50%, #000000 100%);
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, #1a0033 0%, #120022 100%);
+            box-shadow: 4px 0 30px -4px rgb(0 245 255);
+        }
+        
+        .nav-item {
+            position: relative;
+        }
+        
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 60%;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 15px var(--neon-cyan);
+        }
+        
+        .neon-text-cyan {
+            text-shadow: 
+                0 0 8px var(--neon-cyan),
+                0 0 16px var(--neon-cyan);
+        }
+        
+        .neon-text-pink {
+            text-shadow: 
+                0 0 8px var(--neon-pink),
+                0 0 16px var(--neon-pink);
+        }
+        
+        .neon-btn {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .neon-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: skewX(-15deg);
+            animation: shimmer 4s linear infinite;
+        }
+        
+        @keyframes shimmer {
+            100% { left: 200%; }
+        }
+        
+        .glow-cyan {
+            box-shadow: 
+                0 0 15px -3px var(--neon-cyan),
+                0 0 30px -6px var(--neon-cyan);
+        }
+        
+        .content-section {
+            animation: fadeIn 0.4s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .canvas-container {
+            background: #0a0a1f;
+            border: 3px solid #00f5ff;
+            box-shadow: 0 0 40px -10px #00f5ff;
+        }
+        
+        .formula {
+            font-family: monospace;
+            background: rgba(10, 10, 31, 0.7);
+            border: 2px solid #00f5ff;
+            box-shadow: 0 0 20px #00f5ff;
+        }
+    </style>
+</head>
+<body class="dark-neon-bg text-white min-h-screen">
+    <div class="flex h-screen overflow-hidden">
+        <!-- БОКОВАЯ ПАНЕЛЬ -->
+        <div class="sidebar w-72 flex flex-col border-r border-[#00f5ff]/30">
+            
+            <!-- Логотип -->
+            <div class="px-8 pt-8 pb-6 border-b border-[#00f5ff]/30 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#00f5ff] to-[#ff00cc] flex items-center justify-center text-3xl shadow-[0_0_25px_#ff00cc]">
+                    ⚛️
+                </div>
+                <div>
+                    <h1 class="title-font text-3xl tracking-[-1px] neon-text-cyan">ЯДЕРНЫЙ</h1>
+                    <p class="text-[#ff00cc] text-sm font-medium tracking-[2px] -mt-1">УРОК 9 КЛАСС</p>
+                </div>
+            </div>
+
+            <!-- Навигация -->
+            <nav class="flex-1 px-4 py-6 overflow-y-auto">
+                <ul id="nav-list" class="space-y-1">
+                    <!-- Заполняется JS -->
+                </ul>
+            </nav>
+
+            <!-- Нижняя панель -->
+            <div class="mx-4 mb-6 p-5 rounded-3xl bg-black/40 border border-[#39ff14]/30 flex flex-col gap-4">
+                <div class="flex justify-between text-xs font-medium">
+                    <div class="flex items-center gap-1.5">
+                        <div class="w-3 h-3 bg-[#39ff14] rounded-full animate-pulse"></div>
+                        ПРОГРЕСС УРОКА
+                    </div>
+                    <span id="progress-text" class="text-[#39ff14]">0/8</span>
+                </div>
+                
+                <!-- Прогресс-бар -->
+                <div class="h-2 bg-black/60 rounded-3xl overflow-hidden">
+                    <div id="progress-bar" class="h-full w-1/8 bg-gradient-to-r from-[#39ff14] to-[#00f5ff] rounded-3xl"></div>
+                </div>
+                
+                <div class="text-[10px] text-[#00f5ff]/70 flex justify-between">
+                    <button onclick="prevSection()" 
+                            class="neon-btn flex items-center gap-1 text-[#00f5ff] hover:text-white">
+                        ← НАЗАД
+                    </button>
+                    <button onclick="nextSection()" 
+                            class="neon-btn flex items-center gap-1 text-[#00f5ff] hover:text-white">
+                        ВПЕРЁД →
+                    </button>
+                </div>
+                
+                <!-- Кнопка сброса -->
+                <button onclick="resetLesson()" 
+                        class="text-xs py-2 px-4 border border-[#ff00cc]/50 text-[#ff00cc] hover:bg-[#ff00cc]/10 rounded-2xl flex items-center justify-center gap-2">
+                    <span>♻️</span> СБРОСИТЬ УРОК
+                </button>
+            </div>
+            
+            <!-- Подвал -->
+            <div class="px-8 py-5 text-xs text-[#00f5ff]/50 border-t border-[#00f5ff]/30 flex items-center justify-between">
+                <div>HeroUI • Dark Neon</div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[#39ff14]">●</span> 
+                    ИНТЕРАКТИВНЫЙ
+                </div>
+            </div>
+        </div>
+
+        <!-- ОСНОВНОЕ СОДЕРЖИМОЕ -->
+        <div class="flex-1 flex flex-col">
+            
+            <!-- Верхняя панель -->
+            <div class="h-16 border-b border-[#00f5ff]/20 bg-black/30 backdrop-blur-xl px-8 flex items-center justify-between">
+                <div class="flex items-center gap-x-6">
+                    <h2 id="current-title" class="title-font text-2xl neon-text-cyan">ВВЕДЕНИЕ В ЯДЕРНОЕ ВЗАИМОДЕЙСТВИЕ</h2>
+                    <div id="section-badge" 
+                         class="px-4 py-1 text-xs font-medium rounded-3xl border border-[#ff00cc]/60 text-[#ff00cc] flex items-center">
+                        РАЗДЕЛ 1 • 8
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-x-8">
+                    <!-- Статус ядра -->
+                    <div class="flex items-center gap-3 text-sm">
+                        <div class="flex -space-x-2">
+                            <div class="w-6 h-6 bg-red-500 rounded-2xl border-2 border-[#0a0a1f] flex items-center justify-center text-xs">p</div>
+                            <div class="w-6 h-6 bg-blue-500 rounded-2xl border-2 border-[#0a0a1f] flex items-center justify-center text-xs">n</div>
+                        </div>
+                        <div id="nucleus-info" class="font-mono text-[#39ff14]">⁴₂He</div>
+                    </div>
+                    
+                    <!-- Кнопки управления -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleSound()" 
+                                id="sound-btn"
+                                class="w-9 h-9 flex items-center justify-center rounded-2xl border border-[#00f5ff]/40 hover:border-[#00f5ff] text-[#00f5ff]">
+                            🔊
+                        </button>
+                        
+                        <button onclick="showHelp()" 
+                                class="px-5 h-9 text-sm font-medium neon-btn border border-[#ff00cc]/40 hover:border-[#ff00cc] text-[#ff00cc] rounded-3xl flex items-center gap-2">
+                            <span>❔</span> ПОМОЩЬ
+                        </button>
+                        
+                        <div onclick="window.location.reload()" 
+                             class="cursor-pointer text-xs px-4 h-9 rounded-3xl bg-gradient-to-r from-[#ff00cc] to-[#00f5ff] text-black font-medium flex items-center">
+                            НОВЫЙ УРОК
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Контент -->
+            <div class="flex-1 overflow-auto p-8">
+                
+                <!-- РАЗДЕЛ 1: Введение -->
+                <div id="section-1" class="content-section">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="flex justify-between items-start mb-8">
+                            <div>
+                                <p class="uppercase text-[#39ff14] text-sm tracking-widest mb-2">РАЗДЕЛ 1 • ВВЕДЕНИЕ</p>
+                                <h1 class="title-font text-5xl leading-none neon-text-cyan">Что такое ядерное взаимодействие?</h1>
+                            </div>
+                            <div class="text-right">
+                                <div class="inline-flex items-center px-4 py-2 bg-black/60 rounded-3xl border border-[#00f5ff]/30 text-sm">
+                                    ⚛️ Атомное ядро
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-12 gap-8">
+                            <div class="col-span-7">
+                                <p class="text-lg leading-relaxed text-gray-200">
+                                    В центре каждого атома находится крошечное <span class="text-[#00f5ff]">ядро</span>. 
+                                    Оно состоит из <span class="font-medium">протонов</span> (положительно заряженных) и <span class="font-medium">нейтронов</span> (нейтральных). 
+                                    Протон и нейтрон вместе называются <span class="font-medium">нуклонами</span>.
+                                </p>
+                                <div class="mt-8 flex gap-6">
+                                    <div class="flex-1 bg-black/40 rounded-3xl p-6 border border-red-400/30">
+                                        <div class="text-red-400 text-2xl mb-3">⚡ ПРОТОН</div>
+                                        <p class="text-sm">Заряд +1<br>Масса ≈ 1,0078 а.е.м.</p>
+                                    </div>
+                                    <div class="flex-1 bg-black/40 rounded-3xl p-6 border border-blue-400/30">
+                                        <div class="text-blue-400 text-2xl mb-3">🟦 НЕЙТРОН</div>
+                                        <p class="text-sm">Заряд 0<br>Масса ≈ 1,0087 а.е.м.</p>
+                                    </div>
+                                </div>
+                                
+                                <p class="mt-8 text-lg leading-relaxed text-gray-200">
+                                    Если бы действовали только <span class="text-red-400">электромагнитные силы</span>, 
+                                    протоны отталкивались бы друг от друга и ядро мгновенно разлетелось бы. 
+                                    Но ядро устойчиво! Значит, существуют особые <span class="text-[#39ff14] font-bold">ядерные силы</span>.
+                                </p>
+                            </div>
+                            
+                            <!-- Интерактивная модель ядра -->
+                            <div class="col-span-5">
+                                <div class="canvas-container rounded-3xl p-4">
+                                    <canvas id="intro-canvas" width="380" height="320" class="mx-auto block"></canvas>
+                                    <div class="text-center text-xs mt-3 text-[#00f5ff]">Интерактивная модель ядра • Перетаскивайте нуклоны</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- РАЗДЕЛ 2: Ядерные силы -->
+                <div id="section-2" class="content-section hidden">
+                    <div class="max-w-4xl mx-auto">
+                        <p class="uppercase text-[#39ff14] text-sm tracking-widest mb-2">РАЗДЕЛ 2 • ЯДЕРНЫЕ СИЛЫ</p>
+                        <h1 class="title-font text-5xl leading-none neon-text-cyan mb-8">Свойства ядерных сил</h1>
+                        
+                        <div class="grid grid-cols-2 gap-8">
+                            <div>
+                                <div class="space-y-6">
+                                    <div class="flex gap-4">
+                                        <div class="text-5xl">1</div>
+                                        <div class="flex-1">
+                                            <h3 class="text-[#ff00cc] text-xl">Очень сильные</h3>
+                                            <p class="text-gray-300">В 100–1000 раз сильнее электромагнитного отталкивания протонов</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-4">
+                                        <div class="text-5xl">2</div>
+                                        <div class="flex-1">
+                                            <h3 class="text-[#ff00cc] text-xl">Короткодействующие</h3>
+                                            <p class="text-gray-300">Действуют только на расстоянии ≈ 10⁻¹⁵ м (размер ядра)</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-4">
+                                        <div class="text-5xl">3</div>
+                                        <div class="flex-1">
+                                            <h3 class="text-[#ff00cc] text-xl">Зарядонезависимые</h3>
+                                            <p class="text-gray-300">Притягивают любые нуклоны: p–p, p–n, n–n</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-4">
+                                        <div class="text-5xl">4</div>
+                                        <div class="flex-1">
+                                            <h3 class="text-[#ff00cc] text-xl">Насыщение</h3>
+                                            <p class="text-gray-300">Каждый нуклон взаимодействует только с ближайшими соседями</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="canvas-container rounded-3xl p-8 flex flex-col">
+                                <h4 class="text-center text-[#00f5ff] mb-6">СИМУЛЯЦИЯ ЯДЕРНЫХ СИЛ</h4>
+                                <canvas id="forces-canvas" width="420" height="300" class="mx-auto"></canvas>
+                                <div class="flex justify-center gap-4 mt-6">
+                                    <button onclick="toggleForceSimulation()" 
+                                            id="force-btn"
+                                            class="neon-btn px-8 py-3 rounded-3xl border border-[#39ff14] text-[#39ff14] hover:shadow-[0_0_25px_#39ff14]">
+                                        ▶️ ВКЛЮЧИТЬ СИЛЫ
+                                    </button>
+                                    <button onclick="resetForces()" 
+                                            class="px-8 py-3 rounded-3xl border border-white/30 text-white/70">
+                                        СБРОСИТЬ
+                                    </button>
+                                </div>
+                                <p class="text-xs text-center text-gray-400 mt-4">Красные — протоны, синие — нейтроны.<br>Линии = ядерное притяжение</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- РАЗДЕЛ 3: Дефект масс -->
+                <div id="section-3" class="content-section hidden">
+                    <div class="max-w-4xl mx-auto">
+                        <p class="uppercase text-[#39ff14] text-sm tracking-widest mb-2">РАЗДЕЛ 3 • ДЕФЕКТ МАСС</p>
+                        <h1 class="title-font text-5xl leading-none neon-text-pink mb-8">Почему ядро легче суммы частей?</h1>
+                        
+                        <div class="bg-black/60 rounded-3xl p-8 border border-[#ff00cc]/30">
+                            <div class="grid grid-cols-3 gap-8">
+                                <div>
+                                    <p class="font-medium mb-4">Суммарная масса нуклонов</p>
+                                    <div id="sum-mass" class="formula text-4xl font-mono p-6 rounded-3xl text-center">4,03298 а.е.м.</div>
+                                </div>
+                                <div class="flex flex-col justify-center items-center text-5xl text-[#ff00cc]">–</div>
+                                <div>
+                                    <p class="font-medium mb-4">Реальная масса ядра</p>
+                                    <div id="real-mass" class="formula text-4xl font-mono p-6 rounded-3xl text-center">4,00260 а.е.м.</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-8 flex items-center justify-center gap-8 text-3xl">
+                                <div>Δm =</div>
+                                <div id="defect-result" class="text-[#ff00cc] font-mono">0,03038 а.е.м.</div>
+                            </div>
+                            
+                            <p class="text-center mt-6 text-lg">Дефект массы Δm — это «потерянная» масса, которая превращается в энергию связи!</p>
+                            
+                            <!-- Выбор изотопа -->
+                            <div class="mt-12">
+                                <p class="text-sm uppercase mb-4 text-[#00f5ff]">Выберите ядро для расчёта</p>
+                                <div class="flex gap-3 flex-wrap" id="isotope-buttons">
+                                    <!-- Заполняется JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- РАЗДЕЛ 4: Энергия связи -->
+                <div id="section-4" class="content-section hidden">
+                    <div class="max-w-4xl mx-auto">
+                        <p class="uppercase text-[#39ff14] text-sm tracking-widest mb-2">РАЗДЕЛ 4 • ЭНЕРГИЯ СВЯЗИ</p>
+                        <h1 class="title-font text-5xl leading-none neon-text-cyan mb-6">E = Δm · c²</h1>
+                        
+                        <div class="flex gap-8">
+                            <div class="flex-1">
+                                <p class="text-xl mb-6">Энергия связи — это энергия, которую нужно затратить, чтобы разорвать ядро на отдельные нуклоны.</p>
+                                
+                                <div class="formula p-8 rounded-3xl text-center mb-8">
+                                    <div class="text-2xl mb-4">E<sub>св</sub> = Δm × 931,5 МэВ/а.е.м.</div>
+                                    <div id="binding-energy-result" class="text-6xl font-mono text-[#39ff14]">28,3 МэВ</div>
+                                </div>
+                                
+                                <div class="flex gap-6">
+                                    <div class="flex-1 p-6 bg-black/40 rounded-3xl">
+                                        <div class="text-sm text-gray-400">Энергия связи на нуклон</div>
+                                        <div id="per-nucleon" class="text-6xl font-mono text-[#ff00cc]">7,075 МэВ</div>
+                                        <div class="text-xs mt-2">Чем больше — тем стабильнее ядро</div>
+                                    </div>
+                                    <div class="flex-1 p-6 bg-black/40 rounded-3xl flex flex-col justify-center">
+                                        <p class="text-[#39ff14]">Максимальная энергия связи на нуклон у железа-56</p>
+                                        <div class="text-7xl mt-4">≈ 8,8 МэВ</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- График энергии связи -->
+                            <div class="flex-1 canvas-container rounded-3xl p-8">
+                                <h4 class="text-[#00f5ff] mb-4 text-center">КРИВАЯ ЭНЕРГИИ СВЯЗИ НА НУКЛОН</h4>
+                                <canvas id="binding-curve" width="460" height="280"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- РАЗДЕЛ 5: Примеры и расчёты -->
+                <div id="section-5" class="content-section hidden">
+                    <div class="max-w-4xl mx-auto">
+                        <p class="uppercase text-[#39ff14] text-sm tracking-widest mb-2">РАЗДЕЛ 5 • РАСЧЁТЫ В ДЕЙСТВИИ</p>
+                        <h1 class="title-font text-5xl leading-none neon-text-pink">Попробуйте сами рассчитать!</h1>
+                        
+                        <div class="mt-8 bg-black/50 rounded-3xl p-8">
+                            <div class="flex gap-8 items-start">
+                                <div class="flex-1">
+                                    <label class="block text-xs mb-2 text-[#00f5ff]">Выберите изотоп</label>
+                                    <select id="calc-select" onchange="calculateCustom()" class="w-full bg-black border border-[#00f5ff] text-white rounded-3xl py-4 px-6 text-lg">
+                                        <option value="he4">⁴₂He — Гелий-4</option>
+                                        <option value="c12">¹²₆C — Углерод-12</option>
+                                        <option value="fe56">⁵⁶₂₆Fe — Железо-56</option>
+                                        <option value="u235">²³⁵₉₂U — Уран-235</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="flex-1">
+                                    <div class="grid grid-cols-2 gap-6 text-center">
+                                        <div>
+                                            <div class="text-xs mb-1">ДЕФЕКТ МАССЫ</div>
+                                            <div id="custom-delta" class="text-5xl font-mono text-[#ff00cc]">0,03038</div>
+                                            <div class="text-xs">а.е.м.</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-xs mb-1">ЭНЕРГИЯ СВЯЗИ</div>
+                                            <div id="custom-e" class="text-5xl font-mono text-[#39ff14]">28,3</div>
+                                            <div class="text-xs">МэВ</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <p class="text-center text-sm mt-8 text-gray-400">Нажмите кнопку ниже, чтобы увидеть пошаговый расчёт</p>
+                        <button onclick="showStepByStep()" 
+                                class="mx-auto mt-4 block neon-btn px-10 py-4 text-2xl border border-[#39ff14] text-[#39ff14] rounded-3xl">
+                            ПОКАЗАТЬ ПОШАГОВЫЙ РАСЧЁТ →
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- РАЗДЕЛ 6: Тест -->
+                <div id="section-6" class="content-section hidden">
+                    <div class="max-w-2xl mx-auto">
+                        <p class="uppercase text-[#39ff14] text-sm tracking-widest mb-2">РАЗДЕЛ 6 • ПРОВЕРЬТЕ СЕБЯ</p>
+                        <h1 class="title-font text-5xl leading-none neon-text-cyan mb-8">Тест по теме</h1>
+                        
+                        <div id="quiz-container">
+                            <div id="question-text" class="text-2xl mb-8"></div>
+                            <div id="options" class="space-y-4"></div>
+                            <div id="quiz-result" class="hidden mt-8 text-center text-3xl"></div>
+                        </div>
+                        
+                        <div class="flex justify-between mt-12">
+                            <button onclick="prevQuestion()" class="px-8 py-3 text-lg rounded-3xl border">← Предыдущий</button>
+                            <button onclick="nextQuestion()" id="next-q-btn" class="px-8 py-3 text-lg rounded-3xl bg-gradient-to-r from-[#00f5ff] to-[#ff00cc] text-black">Следующий →</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- РАЗДЕЛ 7: Заключение -->
+                <div id="section-7" class="content-section hidden">
+                    <div class="max-w-4xl mx-auto text-center">
+                        <div class="inline-block px-8 py-3 bg-gradient-to-r from-[#39ff14] to-[#00f5ff] text-black rounded-3xl text-2xl mb-8">🎉 УРОК ЗАВЕРШЁН!</div>
+                        <h1 class="title-font text-6xl mb-6 neon-text-pink">Вы теперь знаете, почему атомные ядра такие прочные</h1>
+                        <p class="text-2xl max-w-xl mx-auto text-gray-200">
+                            Ядерные силы удерживают ядро, дефект массы превращается в энергию связи, а энергия связи определяет стабильность.
+                        </p>
+                        
+                        <div class="mt-12 flex justify-center gap-6 text-sm">
+                            <div onclick="window.location.reload()" class="cursor-pointer neon-btn flex items-center gap-3 border border-white/30 px-8 py-6 rounded-3xl hover:border-[#ff00cc]">
+                                <span class="text-4xl">♻️</span>
+                                <div>ПОВТОРИТЬ УРОК</div>
+                            </div>
+                            <a href="https://ru.wikipedia.org/wiki/Ядерная_энергия" target="_blank" 
+                               class="flex items-center gap-3 border border-white/30 px-8 py-6 rounded-3xl hover:border-[#00f5ff]">
+                                <span class="text-4xl">🌐</span>
+                                <div>УЗНАТЬ БОЛЬШЕ О ЯДЕРНОЙ ЭНЕРГИИ</div>
+                            </a>
+                        </div>
+                        
+                        <p class="mt-16 text-xs text-[#00f5ff]/40">Геройский UI • Dark Neon Edition • Создано Grok для 9 класса</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ПОМОЩИ -->
+    <div onclick="if(event.target.id === 'help-modal')hideHelp()" 
+         id="help-modal"
+         class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="bg-[#120022] max-w-lg w-full mx-4 rounded-3xl p-8 border border-[#00f5ff]">
+            <h3 class="text-3xl mb-6 neon-text-cyan">Как пользоваться уроком</h3>
+            <ul class="space-y-6 text-lg">
+                <li class="flex gap-4"><span class="text-[#ff00cc]">1.</span> Переключайтесь по разделам в боковой панели</li>
+                <li class="flex gap-4"><span class="text-[#ff00cc]">2.</span> Перетаскивайте частицы в симуляциях</li>
+                <li class="flex gap-4"><span class="text-[#ff00cc]">3.</span> Выбирайте изотопы и смотрите расчёты</li>
+                <li class="flex gap-4"><span class="text-[#ff00cc]">4.</span> Пройдите тест в конце</li>
+            </ul>
+            <button onclick="hideHelp()" 
+                    class="mt-8 w-full py-4 rounded-3xl text-xl border border-[#ff00cc] text-[#ff00cc]">ПОНЯТНО, ПРОДОЛЖИТЬ УРОК</button>
+        </div>
+    </div>
+
+    <script>
+        // Tailwind конфигурация
+        function initTailwind() {
+            return {
+                config(userConfig = {}) {
+                    return {
+                        content: [],
+                        theme: {
+                            extend: {},
+                        },
+                        plugins: [],
+                        ...userConfig,
+                    }
+                },
+                theme(config) {
+                    return config.theme
+                },
+            }
+        }
+        
+        // Глобальные данные
+        let currentSection = 1
+        const totalSections = 7
+        let audioEnabled = true
+        
+        // Данные изотопов (реальные школьные значения)
+        const isotopes = {
+            he4: {
+                name: "⁴₂He",
+                A: 4,
+                Z: 2,
+                M: 4.002602,
+                sum: 4.03298,
+                delta: 0.030378,
+                Eb: 28.296,
+                perNucleon: 7.074
+            },
+            c12: {
+                name: "¹²₆C",
+                A: 12,
+                Z: 6,
+                M: 12.000000,
+                sum: 12.09894,
+                delta: 0.09894,
+                Eb: 92.162,
+                perNucleon: 7.680
+            },
+            fe56: {
+                name: "⁵⁶₂₆Fe",
+                A: 56,
+                Z: 26,
+                M: 55.934937,
+                sum: 56.46378,
+                delta: 0.528843,
+                Eb: 492.26,
+                perNucleon: 8.792
+            },
+            u235: {
+                name: "²³⁵₉₂U",
+                A: 235,
+                Z: 92,
+                M: 235.043930,
+                sum: 236.95896,
+                delta: 1.91503,
+                Eb: 1783.8,
+                perNucleon: 7.591
+            }
+        }
+        
+        // Вопросы теста
+        let quizQuestions = [
+            {
+                q: "Что такое дефект массы?",
+                a: ["Разница между массой ядра и суммой масс нуклонов", "Масса электрона", "Разница зарядов", "Масса нейтрона"],
+                correct: 0
+            },
+            {
+                q: "Какая сила удерживает нуклоны в ядре?",
+                a: ["Ядерная сила притяжения", "Гравитация", "Электромагнитная сила", "Слабое взаимодействие"],
+                correct: 0
+            },
+            {
+                q: "Энергия связи рассчитывается по формуле:",
+                a: ["E = mc²", "F = ma", "P = UI", "E = Δm · c²"],
+                correct: 3
+            },
+            {
+                q: "Ядерные силы действуют на расстоянии примерно:",
+                a: ["10⁻¹⁵ м", "1 метр", "10⁻⁹ м", "10⁶ м"],
+                correct: 0
+            },
+            {
+                q: "У какого ядра энергия связи на нуклон максимальна?",
+                a: ["Урана", "Гелия", "Железа-56", "Водорода"],
+                correct: 2
+            }
+        ]
+        let currentQuestion = 0
+        let score = 0
+        
+        // Симуляция частиц (введение)
+        let introParticles = []
+        function initIntroCanvas() {
+            const canvas = document.getElementById('intro-canvas')
+            const ctx = canvas.getContext('2d')
+            
+            // Создаём 4 частицы (2p + 2n)
+            introParticles = [
+                {x: 120, y: 120, vx: 1, vy: -0.8, type: 'p', r: 18},
+                {x: 260, y: 110, vx: -0.5, vy: 1.2, type: 'n', r: 18},
+                {x: 130, y: 220, vx: 0.8, vy: 0.6, type: 'p', r: 18},
+                {x: 240, y: 210, vx: -1.1, vy: -0.9, type: 'n', r: 18}
+            ]
+            
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height)
+                
+                // Фон ядра
+                ctx.save()
+                ctx.shadowBlur = 40
+                ctx.shadowColor = '#00f5ff'
+                ctx.beginPath()
+                ctx.arc(190, 160, 110, 0, Math.PI * 2)
+                ctx.strokeStyle = 'rgba(0, 245, 255, 0.15)'
+                ctx.lineWidth = 12
+                ctx.stroke()
+                ctx.restore()
+                
+                // Частицы
+                introParticles.forEach((p, i) => {
+                    // Притяжение к центру
+                    const dx = 190 - p.x
+                    const dy = 160 - p.y
+                    const dist = Math.sqrt(dx * dx + dy * dy)
+                    
+                    if (dist > 30) {
+                        p.vx += dx / dist * 0.08
+                        p.vy += dy / dist * 0.08
+                    }
+                    
+                    // Отталкивание между протонами
+                    for (let j = i + 1; j < introParticles.length; j++) {
+                        const p2 = introParticles[j]
+                        const dx2 = p2.x - p.x
+                        const dy2 = p2.y - p.y
+                        const d = Math.sqrt(dx2 * dx2 + dy2 * dy2)
+                        if (d < 70 && p.type === 'p' && p2.type === 'p') {
+                            p.vx -= dx2 / d * 0.6
+                            p.vy -= dy2 / d * 0.6
+                        }
+                    }
+                    
+                    // Ограничение скорости
+                    const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy)
+                    if (speed > 3) {
+                        p.vx *= 3 / speed
+                        p.vy *= 3 / speed
+                    }
+                    
+                    p.x += p.vx
+                    p.y += p.vy
+                    
+                    // Границы
+                    if (p.x < 40) { p.x = 40; p.vx = -p.vx }
+                    if (p.x > 340) { p.x = 340; p.vx = -p.vx }
+                    if (p.y < 30) { p.y = 30; p.vy = -p.vy }
+                    if (p.y > 290) { p.y = 290; p.vy = -p.vy }
+                    
+                    // Рисуем
+                    ctx.shadowBlur = 25
+                    ctx.shadowColor = p.type === 'p' ? '#ff4444' : '#4488ff'
+                    ctx.fillStyle = p.type === 'p' ? '#ff4444' : '#4488ff'
+                    ctx.beginPath()
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
+                    ctx.fill()
+                    
+                    // Подпись
+                    ctx.shadowBlur = 0
+                    ctx.fillStyle = '#fff'
+                    ctx.font = 'bold 13px monospace'
+                    ctx.textAlign = 'center'
+                    ctx.fillText(p.type, p.x, p.y + 5)
+                })
+                
+                requestAnimationFrame(draw)
+            }
+            draw()
+            
+            // Drag & drop
+            let dragging = null
+            canvas.addEventListener('mousedown', e => {
+                const rect = canvas.getBoundingClientRect()
+                const mx = e.clientX - rect.left
+                const my = e.clientY - rect.top
+                for (let p of introParticles) {
+                    const dx = p.x - mx
+                    const dy = p.y - my
+                    if (dx * dx + dy * dy < p.r * p.r * 4) {
+                        dragging = p
+                        break
+                    }
+                }
+            })
+            window.addEventListener('mousemove', e => {
+                if (!dragging) return
+                const rect = canvas.getBoundingClientRect()
+                dragging.x = e.clientX - rect.left
+                dragging.y = e.clientY - rect.top
+            })
+            window.addEventListener('mouseup', () => { dragging = null })
+        }
+        
+        // Симуляция ядерных сил
+        let forceParticles = []
+        let forceRunning = false
+        function initForcesCanvas() {
+            const canvas = document.getElementById('forces-canvas')
+            const ctx = canvas.getContext('2d')
+            
+            forceParticles = [
+                {x: 110, y: 90, vx: 2.2, vy: -1, type: 'p'},
+                {x: 210, y: 80, vx: -1.5, vy: 1.8, type: 'n'},
+                {x: 140, y: 190, vx: 0.5, vy: -2, type: 'p'},
+                {x: 260, y: 170, vx: -2, vy: 0.8, type: 'n'},
+                {x: 310, y: 130, vx: 1, vy: 1.5, type: 'n'}
+            ]
+            
+            function animateForces() {
+                if (!forceRunning) return
+                ctx.clearRect(0, 0, canvas.width, canvas.height)
+                
+                // Фон
+                ctx.save()
+                ctx.shadowBlur = 30
+                ctx.shadowColor = '#39ff14'
+                ctx.strokeStyle = 'rgba(57, 255, 20, 0.2)'
+                ctx.lineWidth = 3
+                ctx.beginPath()
+                ctx.arc(210, 150, 130, 0, Math.PI * 2)
+                ctx.stroke()
+                ctx.restore()
+                
+                // Соединения (силы)
+                ctx.strokeStyle = '#39ff14'
+                ctx.lineWidth = 2.5
+                for (let i = 0; i < forceParticles.length; i++) {
+                    for (let j = i + 1; j < forceParticles.length; j++) {
+                        const p1 = forceParticles[i]
+                        const p2 = forceParticles[j]
+                        const dx = p2.x - p1.x
+                        const dy = p2.y - p1.y
+                        const d = Math.hypot(dx, dy)
+                        if (d < 160 && d > 20) {
+                            ctx.globalAlpha = (160 - d) / 160
+                            ctx.beginPath()
+                            ctx.moveTo(p1.x, p1.y)
+                            ctx.lineTo(p2.x, p2.y)
+                            ctx.stroke()
+                            ctx.globalAlpha = 1
+                        }
+                    }
+                }
+                
+                // Частицы
+                forceParticles.forEach(p => {
+                    // Ядерное притяжение
+                    const cx = 210 - p.x
+                    const cy = 150 - p.y
+                    const dist = Math.hypot(cx, cy)
+                    if (dist > 25) {
+                        p.vx += (cx / dist) * 0.12
+                        p.vy += (cy / dist) * 0.12
+                    }
+                    
+                    p.x += p.vx
+                    p.y += p.vy
+                    
+                    // Лёгкое отталкивание на малых расстояниях
+                    forceParticles.forEach(p2 => {
+                        if (p === p2) return
+                        const dx = p2.x - p.x
+                        const dy = p2.y - p.y
+                        const d = Math.hypot(dx, dy)
+                        if (d < 35 && d > 5) {
+                            p.vx -= dx / d * 1.8
+                            p.vy -= dy / d * 1.8
+                        }
+                    })
+                    
+                    // Границы
+                    if (p.x < 30) { p.x = 30; p.vx *= -0.8 }
+                    if (p.x > 390) { p.x = 390; p.vx *= -0.8 }
+                    if (p.y < 30) { p.y = 30; p.vy *= -0.8 }
+                    if (p.y > 270) { p.y = 270; p.vy *= -0.8 }
+                    
+                    // Отрисовка
+                    ctx.shadowBlur = 25
+                    ctx.shadowColor = p.type === 'p' ? '#ff3366' : '#3399ff'
+                    ctx.fillStyle = p.type === 'p' ? '#ff3366' : '#3399ff'
+                    ctx.beginPath()
+                    ctx.arc(p.x, p.y, 17, 0, Math.PI * 2)
+                    ctx.fill()
+                    
+                    ctx.shadowBlur = 0
+                    ctx.fillStyle = '#fff'
+                    ctx.font = '700 15px monospace'
+                    ctx.textAlign = 'center'
+                    ctx.fillText(p.type, p.x, p.y + 5)
+                })
+                
+                requestAnimationFrame(animateForces)
+            }
+            
+            window.toggleForceSimulation = function() {
+                forceRunning = !forceRunning
+                const btn = document.getElementById('force-btn')
+                if (forceRunning) {
+                    btn.textContent = '⏹️ ВЫКЛЮЧИТЬ СИЛЫ'
+                    btn.classList.add('!border-[#ff00cc]', '!text-[#ff00cc]')
+                    animateForces()
+                } else {
+                    btn.textContent = '▶️ ВКЛЮЧИТЬ СИЛЫ'
+                    btn.classList.remove('!border-[#ff00cc]', '!text-[#ff00cc]')
+                }
+            }
+            
+            window.resetForces = function() {
+                forceRunning = false
+                document.getElementById('force-btn').textContent = '▶️ ВКЛЮЧИТЬ СИЛЫ'
+                forceParticles.forEach(p => {
+                    p.x = Math.random() * 300 + 60
+                    p.y = Math.random() * 200 + 60
+                    p.vx = (Math.random() - 0.5) * 4
+                    p.vy = (Math.random() - 0.5) * 4
+                })
+            }
+            
+            // Авто-старт
+            setTimeout(() => {
+                if (!forceRunning) forceRunning = true
+                animateForces()
+            }, 800)
+        }
+        
+        // График энергии связи
+        function drawBindingCurve() {
+            const canvas = document.getElementById('binding-curve')
+            const ctx = canvas.getContext('2d')
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height)
+            
+            // Оси
+            ctx.strokeStyle = '#00f5ff'
+            ctx.lineWidth = 3
+            ctx.beginPath()
+            ctx.moveTo(40, 240)
+            ctx.lineTo(440, 240) // X
+            ctx.moveTo(40, 240)
+            ctx.lineTo(40, 30)   // Y
+            ctx.stroke()
+            
+            // Подписи
+            ctx.fillStyle = '#00f5ff'
+            ctx.font = '12px monospace'
+            ctx.fillText('А (массовое число)', 200, 265)
+            ctx.save()
+            ctx.translate(18, 130)
+            ctx.rotate(-Math.PI / 2)
+            ctx.fillText('Eсв / нуклон (МэВ)', 0, 0)
+            ctx.restore()
+            
+            // Кривая (примерная)
+            ctx.shadowBlur = 15
+            ctx.shadowColor = '#ff00cc'
+            ctx.strokeStyle = '#ff00cc'
+            ctx.lineWidth = 5
+            ctx.beginPath()
+            ctx.moveTo(50, 200)
+            ctx.quadraticCurveTo(100, 170, 150, 115)   // He
+            ctx.quadraticCurveTo(210, 88, 260, 95)     // Fe max
+            ctx.quadraticCurveTo(340, 125, 410, 155)   // U
+            ctx.stroke()
+            
+            // Точки
+            const points = [
+                {x: 65, y: 195, label: '⁴He'},
+                {x: 155, y: 120, label: '¹²C'},
+                {x: 245, y: 88, label: '⁵⁶Fe'},
+                {x: 370, y: 155, label: '²³⁵U'}
+            ]
+            
+            points.forEach(p => {
+                ctx.shadowBlur = 25
+                ctx.fillStyle = '#39ff14'
+                ctx.beginPath()
+                ctx.arc(p.x, p.y, 8, 0, Math.PI * 2)
+                ctx.fill()
+                ctx.shadowBlur = 0
+                ctx.fillStyle = '#fff'
+                ctx.font = 'bold 13px monospace'
+                ctx.fillText(p.label, p.x + 14, p.y + 4)
+            })
+            
+            ctx.fillStyle = '#fff'
+            ctx.font = '11px monospace'
+            ctx.fillText('8.8', 255, 75)
+            ctx.fillText('Максимум стабильности', 220, 65)
+        }
+        
+        // Заполнение кнопок изотопов
+        function renderIsotopeButtons() {
+            const container = document.getElementById('isotope-buttons')
+            Object.keys(isotopes).forEach(key => {
+                const iso = isotopes[key]
+                const btn = document.createElement('button')
+                btn.className = `px-6 py-4 rounded-3xl border border-[#ff00cc]/40 hover:border-[#ff00cc] text-left flex-1 min-w-[160px]`
+                btn.innerHTML = `
+                    <div class="text-lg font-mono">${iso.name}</div>
+                    <div class="text-xs mt-1 text-gray-400">Δm = ${iso.delta.toFixed(4)} а.е.м.</div>
+                `
+                btn.onclick = () => {
+                    // Обновить блок дефекта
+                    document.getElementById('sum-mass').textContent = iso.sum.toFixed(5) + ' а.е.м.'
+                    document.getElementById('real-mass').textContent = iso.M.toFixed(5) + ' а.е.м.'
+                    document.getElementById('defect-result').innerHTML = `<span class="text-[#ff00cc]">${iso.delta.toFixed(5)}</span> а.е.м.`
+                    
+                    // Переключиться в раздел энергии связи
+                    if (currentSection === 3) {
+                        showSection(4)
+                        document.getElementById('binding-energy-result').textContent = iso.Eb.toFixed(1) + ' МэВ'
+                        document.getElementById('per-nucleon').textContent = iso.perNucleon.toFixed(3) + ' МэВ'
+                        document.getElementById('nucleus-info').innerHTML = iso.name
+                    }
+                }
+                container.appendChild(btn)
+            })
+        }
+        
+        // Расчёт в разделе 5
+        function calculateCustom() {
+            const select = document.getElementById('calc-select').value
+            const iso = isotopes[select]
+            
+            document.getElementById('custom-delta').textContent = iso.delta.toFixed(5)
+            document.getElementById('custom-e').innerHTML = `${iso.Eb.toFixed(1)} <span class="text-xl align-bottom">МэВ</span>`
+        }
+        
+        function showStepByStep() {
+            const select = document.getElementById('calc-select').value
+            const iso = isotopes[select]
+            
+            const html = `
+            <div class="bg-black/70 rounded-3xl p-8 text-left max-w-2xl mx-auto">
+                <h3 class="text-[#ff00cc] mb-6 text-2xl">Пошаговый расчёт для ${iso.name}</h3>
+                <div class="space-y-8">
+                    <div>1. Масса протонов: <span class="font-mono">${iso.Z} × 1.007825 = ${(iso.Z * 1.007825).toFixed(6)}</span> а.е.м.</div>
+                    <div>2. Масса нейтронов: <span class="font-mono">${iso.A - iso.Z} × 1.008665 = ${((iso.A - iso.Z) * 1.008665).toFixed(6)}</span> а.е.м.</div>
+                    <div>3. Сумма = <span class="font-mono">${iso.sum.toFixed(5)}</span> а.е.м.</div>
+                    <div class="text-[#39ff14]">4. Реальная масса = <span class="font-mono">${iso.M.toFixed(5)}</span> а.е.м.</div>
+                    <div class="border-l-4 border-[#ff00cc] pl-4">Δm = ${iso.delta.toFixed(5)} а.е.м. → E<sub>св</sub> = ${iso.Eb.toFixed(1)} МэВ</div>
+                </div>
+            </div>`
+            
+            const old = document.querySelector('#section-5 .bg-black\\/50')
+            const temp = document.createElement('div')
+            temp.innerHTML = html
+            old.parentNode.insertBefore(temp.firstElementChild, old.nextSibling)
+            
+            setTimeout(() => {
+                temp.firstElementChild.style.opacity = 0
+                setTimeout(() => temp.firstElementChild.remove(), 600)
+            }, 6500)
+        }
+        
+        // Навигация
+        function renderNav() {
+            const navHTML = `
+            <li onclick="showSection(1)" class="nav-item px-6 py-4 flex items-center gap-4 rounded-3xl hover:bg-white/10 cursor-pointer text-[#00f5ff]"><span class="text-xl">1</span> Введение</li>
+            <li onclick="showSection(2)" class="nav-item px-6 py-4 flex items-center gap-4 rounded-3xl hover:bg-white/10 cursor-pointer text-[#00f5ff]"><span class="text-xl">2</span> Ядерные силы</li>
+            <li onclick="showSection(3)" class="nav-item px-6 py-4 flex items-center gap-4 rounded-3xl hover:bg-white/10 cursor-pointer text-[#ff00cc]"><span class="text-xl">3</span> Дефект масс</li>
+            <li onclick="showSection(4)" class="nav-item px-6 py-4 flex items-center gap-4 rounded-3xl hover:bg-white/10 cursor-pointer text-[#39ff14]"><span class="text-xl">4</span> Энергия связи</li>
+            <li onclick="showSection(5)" class="nav-item px-6 py-4 flex items-center gap-4 rounded-3xl hover:bg-white/10 cursor-pointer text-[#ff00cc]"><span class="text-xl">5</span> Расчёты</li>
+            <li onclick="showSection(6)" class="nav-item px-6 py-4 flex items-center gap-4 rounded-3xl hover:bg-white/10 cursor-pointer text-[#00f5ff]"><span class="text-xl">6</span> Тест</li>
+            <li onclick="showSection(7)" class="nav-item px-6 py-4 flex items-center gap-4 rounded-3xl hover:bg-white/10 cursor-pointer text-[#39ff14]"><span class="text-xl">7</span> Заключение</li>`
+            
+            document.getElementById('nav-list').innerHTML = navHTML
+        }
+        
+        function updateProgress() {
+            const percent = Math.round((currentSection / totalSections) * 100)
+            document.getElementById('progress-bar').style.width = percent + '%'
+            document.getElementById('progress-text').innerHTML = `${currentSection}<span class="text-white/30">/7</span>`
+            document.getElementById('section-badge').innerHTML = `РАЗДЕЛ <span class="font-mono">${currentSection}</span> • 7`
+        }
+        
+        function showSection(n) {
+            currentSection = n
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'))
+            document.getElementById('section-' + n).classList.remove('hidden')
+            
+            // Обновить заголовок
+            const titles = {
+                1: "ВВЕДЕНИЕ В ЯДЕРНОЕ ВЗАИМОДЕЙСТВИЕ",
+                2: "ЯДЕРНЫЕ СИЛЫ И ИХ СВОЙСТВА",
+                3: "ДЕФЕКТ МАСС",
+                4: "ЭНЕРГИЯ СВЯЗИ АТОМНЫХ ЯДЕР",
+                5: "ПРАКТИЧЕСКИЕ РАСЧЁТЫ",
+                6: "ПРОВЕРКА ЗНАНИЙ",
+                7: "ИТОГИ УРОКА"
+            }
+            document.getElementById('current-title').innerHTML = titles[n]
+            
+            // Активный пункт в навигации
+            document.querySelectorAll('.nav-item').forEach((el, i) => {
+                el.classList.toggle('active', i + 1 === n)
+            })
+            
+            updateProgress()
+            
+            // Специальные действия при открытии раздела
+            if (n === 4) drawBindingCurve()
+            if (n === 6) startQuiz()
+        }
+        
+        function nextSection() {
+            let next = currentSection + 1
+            if (next > totalSections) next = 1
+            showSection(next)
+        }
+        
+        function prevSection() {
+            let prev = currentSection - 1
+            if (prev < 1) prev = totalSections
+            showSection(prev)
+        }
+        
+        function resetLesson() {
+            currentSection = 1
+            showSection(1)
+            score = 0
+            currentQuestion = 0
+        }
+        
+        // Тест
+        function startQuiz() {
+            currentQuestion = 0
+            score = 0
+            document.getElementById('quiz-result').classList.add('hidden')
+            renderQuestion()
+        }
+        
+        function renderQuestion() {
+            const q = quizQuestions[currentQuestion]
+            document.getElementById('question-text').innerHTML = `<span class="text-[#ff00cc]">${currentQuestion + 1}.</span> ${q.q}`
+            
+            const optsHTML = q.a.map((answer, i) => `
+                <button onclick="answerQuiz(${i})" 
+                        class="w-full text-left px-7 py-5 rounded-3xl border border-white/20 hover:border-[#39ff14] text-lg">
+                    ${answer}
+                </button>`).join('')
+            document.getElementById('options').innerHTML = optsHTML
+            document.getElementById('next-q-btn').classList.add('hidden')
+        }
+        
+        window.answerQuiz = function(i) {
+            const q = quizQuestions[currentQuestion]
+            const allBtns = document.querySelectorAll('#options button')
+            
+            if (i === q.correct) {
+                score++
+                allBtns[i].classList.add('!border-[#39ff14]', 'bg-[#39ff14]/10')
+            } else {
+                allBtns[i].classList.add('!border-red-400')
+                allBtns[q.correct].classList.add('!border-[#39ff14]', 'bg-[#39ff14]/10')
+            }
+            
+            // Блокируем остальные
+            allBtns.forEach(b => b.setAttribute('disabled', true))
+            
+            document.getElementById('next-q-btn').classList.remove('hidden')
+            
+            if (currentQuestion === quizQuestions.length - 1) {
+                document.getElementById('next-q-btn').innerHTML = `ЗАВЕРШИТЬ ТЕСТ →`
+            }
+        }
+        
+        function nextQuestion() {
+            currentQuestion++
+            if (currentQuestion >= quizQuestions.length) {
+                // Итог теста
+                const percent = Math.round(score / quizQuestions.length * 100)
+                document.getElementById('quiz-result').innerHTML = `
+                    <div class="text-7xl mb-4">${percent >= 80 ? '🏆' : percent >= 60 ? '👍' : '📚'}</div>
+                    <div class="text-[#39ff14]">Ваш результат: ${score} из ${quizQuestions.length}</div>
+                    <div class="text-4xl mt-4">${percent}% — ОТЛИЧНО!</div>
+                    <button onclick="resetLesson()" class="mt-8 text-xl px-12 py-4 rounded-3xl border border-[#39ff14] text-[#39ff14]">ВЕРНУТЬСЯ К УРОКУ</button>
+                `
+                document.getElementById('quiz-result').classList.remove('hidden')
+                document.getElementById('options').innerHTML = ''
+                document.getElementById('question-text').innerHTML = ''
+                return
+            }
+            renderQuestion()
+        }
+        
+        window.prevQuestion = function() {
+            if (currentQuestion > 0) {
+                currentQuestion--
+                renderQuestion()
+            }
+        }
+        
+        function toggleSound() {
+            audioEnabled = !audioEnabled
+            const btn = document.getElementById('sound-btn')
+            btn.innerHTML = audioEnabled ? '🔊' : '🔇'
+        }
+        
+        function showHelp() {
+            document.getElementById('help-modal').classList.remove('hidden')
+            document.getElementById('help-modal').classList.add('flex')
+        }
+        
+        function hideHelp() {
+            const modal = document.getElementById('help-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+        }
+        
+        // Запуск всего урока
+        window.onload = function() {
+            initTailwind().config()
+            renderNav()
+            initIntroCanvas()
+            initForcesCanvas()
+            renderIsotopeButtons()
+            showSection(1)
+            
+            console.log('%c✅ Интерактивный урок по ядерному взаимодействию загружен (HeroUI Dark Neon)', 'background:#ff00cc;color:#fff;padding:1px 3px;border-radius:2px')
+            console.log('9 класс • HTML5 + CSS3 + JS • Одним файлом')
+        }
+    </script>
+</body>
+</html>
